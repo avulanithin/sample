@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Afterglow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap"
+  rel="stylesheet"
+/>
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: black;
+    overflow: hidden;
+    font-family: 'Nunito', system-ui, sans-serif;
+  }
+
+  canvas {
+    display: block;
+  }
+
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .topbar button {
+    pointer-events: auto;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    backdrop-filter: blur(10px);
+  }
+
+  .btn:hover {
+    background: rgba(255,255,255,0.25);
+  }
+
+  .musicFab {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #ff4d6d;
+    color: #fff;
+    border-radius: 50%;
+    width: 56px;
+    height: 56px;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 30;
+    box-shadow: 0 8px 24px rgba(255,77,109,0.4);
+  }
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <button class="btn" id="backBtn">← Back</button>
+</div>
+
+<canvas id="c"></canvas>
+
+<button id="audioToggle" class="musicFab">♫</button>
+<audio id="bgm" preload="auto" loop></audio>
+
+<script>
+/* =========================
+   🎵 SHARED MUSIC (FIXED)
+========================= */
+const bgm = document.getElementById("bgm");
+const audioToggle = document.getElementById("audioToggle");
+let musicPlaying = false;
+
+// SAME MUSIC AS index.html
+bgm.src = "music.mp3";
+bgm.volume = 0.25;
+
+function startMusic() {
+  if (!musicPlaying) {
+    bgm.play().catch(() => {});
+    musicPlaying = true;
+    audioToggle.textContent = "⏸";
+  }
+}
+
+audioToggle.addEventListener("click", async () => {
+  if (!musicPlaying) {
+    await bgm.play();
+    musicPlaying = true;
+    audioToggle.textContent = "⏸";
+  } else {
+    bgm.pause();
+    musicPlaying = false;
+    audioToggle.textContent = "♫";
+  }
+});
+
+document.getElementById("backBtn").addEventListener("click", () => {
+  bgm.pause();
+  window.location.href = "index.html";
+});
+
+/* =========================
+   🌱 CANVAS GARDEN (UNCHANGED)
+========================= */
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const moonImg = new Image();
+moonImg.src = "moon.jpg";
+
+const flowers = [];
+const butterflies = [];
+const clouds = [];
+let windTime = 0;
+
+const stars = Array.from({ length: 140 }, (_, i) => ({
+  x: (i * 97) % window.innerWidth,
+  y: (i * 53) % window.innerHeight,
+}));
+
+for (let i = 0; i < 5; i++) {
+  clouds.push({
+    x: Math.random() * canvas.width,
+    y: 40 + Math.random() * 120,
+    speed: 0.1 + Math.random() * 0.2,
+    size: 40 + Math.random() * 40
+  });
+}
+
+canvas.addEventListener("click", e => {
+  startMusic();               // 🔥 music starts on first interaction
+  flowers.push(createFlower(e.clientX, e.clientY));
+  spawnButterflies(e.clientX, e.clientY);
+});
+
+function createFlower(x, y) {
+  const h = canvas.height - y;
+  return {
+    x,
+    y,
+    h,
+    curve: (Math.random() - 0.5) * 40,
+    growth: 0,
+    branches: h > canvas.height * 0.6
+  };
+}
+
+function drawBloom(x, y, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  for (let i = 0; i < 6; i++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 6, 12, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff6f91";
+    ctx.fill();
+  }
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffd166";
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawBranch(x, y, dir, wind) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.quadraticCurveTo(
+    x + dir * (30 + wind * 0.3),
+    y - 20,
+    x + dir * (50 + wind * 0.4),
+    y - 40
+  );
+  ctx.strokeStyle = "#1fa34a";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  drawBloom(x + dir * 50 + wind * 0.4, y - 40, 0.7);
+}
+
+function drawFlower(f) {
+  const baseY = canvas.height;
+  const t = Math.min(f.growth, 1);
+  const wind = Math.sin(windTime + f.x * 0.01) * 10;
+
+  ctx.beginPath();
+  ctx.moveTo(f.x, baseY);
+  ctx.quadraticCurveTo(
+    f.x + f.curve + wind,
+    baseY - f.h / 2,
+    f.x + wind,
+    baseY - f.h * t
+  );
+  ctx.strokeStyle = "#1fa34a";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  const tipX = f.x + wind;
+  const tipY = baseY - f.h * t;
+
+  if (f.branches && t > 0.7) {
+    drawBranch(tipX, tipY + 60, -1, wind);
+    drawBranch(tipX, tipY + 60,  1, wind);
+  }
+
+  if (t >= 1) drawBloom(tipX, tipY);
+}
+
+function spawnButterflies(cx, cy) {
+  for (let i = 0; i < 3; i++) {
+    butterflies.push({
+      cx, cy,
+      r: 30 + Math.random() * 30,
+      a: Math.random() * Math.PI * 2,
+      speed: 0.02 + Math.random() * 0.01,
+      life: 500 + Math.random() * 300
+    });
+  }
+}
+
+function drawButterflies() {
+  for (let i = butterflies.length - 1; i >= 0; i--) {
+    const b = butterflies[i];
+    b.a += b.speed;
+    b.life--;
+
+    const wind = Math.sin(windTime) * 6;
+    const x = b.cx + Math.cos(b.a) * b.r + wind;
+    const y = b.cy + Math.sin(b.a) * b.r;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(Math.sin(b.a * 6) > 0 ? 1 : -1, 1);
+    ctx.beginPath();
+    ctx.ellipse(-4, 0, 4, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(4, 0, 4, 3, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff6f91";
+    ctx.fill();
+    ctx.restore();
+
+    if (b.life <= 0) butterflies.splice(i, 1);
+  }
+}
+
+function drawClouds() {
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  clouds.forEach(c => {
+    c.x += c.speed;
+    if (c.x > canvas.width + c.size) c.x = -c.size;
+
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.size, 0, Math.PI * 2);
+    ctx.arc(c.x + c.size * 0.8, c.y + 6, c.size * 0.7, 0, Math.PI * 2);
+    ctx.arc(c.x - c.size * 0.8, c.y + 6, c.size * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "rgba(255,255,255,0.3)";
+  stars.forEach(s => ctx.fillRect(s.x, s.y, 2, 2));
+
+  if (moonImg.complete) {
+    ctx.drawImage(moonImg, canvas.width - 180, 30, 140, 140);
+  }
+
+  drawClouds();
+
+  flowers.forEach(f => {
+    f.growth += 0.01;
+    drawFlower(f);
+  });
+
+  drawButterflies();
+
+  windTime += 0.01;
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+
+</body>
+</html>
+  

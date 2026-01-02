@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New Year Surprise</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Background blobs -->
+  <div class="bg">
+    <div class="blob blob--a"></div>
+    <div class="blob blob--b"></div>
+    <div class="blob blob--c"></div>
+    <div class="sparkles" aria-hidden="true"></div>
+  </div>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__dot"></span>
+      <span class="brand__text">Cute New Year Magic</span>
+    </div>
+    <div class="audio">
+      <div class="audio__hint">(music starts after first tap)</div>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <!-- GAME SCREEN -->
+    <section class="card" id="screen">
+      <div class="screen__top">
+        <div class="countdown" id="countdown">
+          <div class="countdown__title">Countdown</div>
+          <div class="countdown__value" id="countdownValue">Loading…</div>
+        </div>
+
+        <div class="mascot">
+          <img id="mascotImg" alt="" src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif" />
+        </div>
+      </div>
+
+      <h1 class="title" id="title">Hi cutie… quick game?</h1>
+      <p class="subtitle" id="subtitle">
+        Answer honestly. No pressure. (tiny pressure)
+      </p>
+
+      <div class="reaction" id="reaction">🌸</div>
+
+      <div class="controls" id="controls">
+        <button id="yesBtn" class="btn btn--yes pulse">YES</button>
+        <button id="noBtn" class="btn btn--no">NO</button>
+      </div>
+
+      <div class="small" id="smallNote">
+        Tip: the NO button is… shy.
+      </div>
+
+      <canvas id="confetti" class="confetti" width="800" height="600"></canvas>
+    </section>
+
+    <!-- SURPRISE SCREEN -->
+    <section class="card hidden" id="surprise">
+      <div class="surprise__head">
+        <div class="badge">✨ Surprise</div>
+        <div class="mascot mascot--tiny">
+          <img alt="" src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" />
+        </div>
+      </div>
+
+      <h2 class="title">
+        Happy New Year, <span id="nameSlot">Friend</span>!
+      </h2>
+
+      <p class="subtitle">I saved something soft for you…</p>
+
+      <div class="typing card--inner" id="typingBox">
+        <div class="typing__text" id="typingText"></div>
+      </div>
+
+      <div class="gallery">
+        <button id="prevImg" class="btn btn--ghost">←</button>
+        <div class="gallery__frame">
+          <img id="galleryImg" class="gallery__img" alt="Memory" />
+        </div>
+        <button id="nextImg" class="btn btn--ghost">→</button>
+      </div>
+
+      <div class="gallery__dots" id="galleryDots"></div>
+
+      <div class="controls controls--center">
+        <button id="toFinal" class="btn btn--yes">Continue</button>
+      </div>
+
+      <div class="hearts" id="hearts"></div>
+    </section>
+
+    <!-- FINAL SCREEN -->
+    <section class="card hidden" id="final">
+      <div class="final__hero">
+        <div class="fireworks"></div>
+        <div class="final__mascot">
+          <img alt="" src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" />
+        </div>
+      </div>
+
+      <h2 class="title">You made my whole year 🎆</h2>
+      <p class="subtitle">
+        May your 2026 be gentle, bright, and full of love.
+      </p>
+
+      <div class="share card--inner"></div>
+
+      <div class="controls controls--center">
+        <!-- THIS BUTTON REDIRECTS TO garden.html -->
+        <button id="toGarden" class="btn btn--ghost">Afterglow</button>
+        <button id="replay" class="btn btn--yes">Replay</button>
+      </div>
+
+      <div class="small">
+        (Yes, this was a prank. But the feelings are real.)
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Music -->
+  <button id="audioToggle" class="musicFab">
+    <span class="musicFab__note">♫</span>
+    <span id="audioLabel">Tap</span>
+  </button>
+
+  <audio id="bgm" preload="auto" loop></audio>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
